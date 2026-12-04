@@ -273,6 +273,21 @@ img { display: block; }
 .tour { margin-top: 48px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 40px 120px -30px rgba(255, 110, 90, .35); background: #000; }
 .tour video { display: block; width: 100%; height: auto; }
 
+.oneliner { margin-top: 16px; padding: 26px 28px; border-radius: 24px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line-strong); }
+.oneliner-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.oneliner-head .tag { padding: 4px 10px; border-radius: 999px; font: 600 12px Inter; color: #1a0d07; background: var(--mint); }
+.oneliner-head b { font: 600 18px Sora; }
+.oneliner-head span { color: var(--muted); font-size: 15px; }
+.cmd { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-radius: 14px; background: #0a0807; border: 1px solid var(--line); }
+.cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 500 14.5px "IBM Plex Mono", monospace; color: #f2e6dc; scrollbar-width: none; }
+.cmd code::before { content: "$ "; color: var(--faint); }
+.cmd + .cmd { margin-top: 10px; }
+.copy { flex-shrink: 0; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(255,236,222,.06); color: var(--text); font: 600 13px Inter; cursor: pointer; transition: background .2s, transform .15s var(--spring); }
+.copy:hover { background: rgba(255,236,222,.12); }
+.copy:active { transform: scale(.94); }
+.copy.done { background: rgba(52,210,123,.15); border-color: rgba(52,210,123,.4); color: var(--mint); }
+.oneliner small { display: block; margin: 14px 0 8px; color: var(--faint); font-size: 14px; }
+
 /* ---------- Sections ---------- */
 .section { padding: 110px 0 0; }
 .eyebrow { font: 600 13px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--coral); }
@@ -415,7 +430,7 @@ footer a:hover { color: var(--text); }
       <a class="btn btn-primary" href="/download"><svg width="18" height="18"><use href="#i-download"/></svg>Download for Mac</a>
       <a class="btn btn-ghost" href="#demo">Try it right here ↓</a>
     </div>
-    <small class="req">Free. No account, no telemetry. Everything runs on your Mac.</small>
+    <small class="req">Free. No account, no telemetry. Prefer Terminal? <a href="#install" style="color:var(--coral)">Install in one line</a>.</small>
 
     <div class="stage" id="demo">
       <div class="screen">
@@ -617,6 +632,12 @@ footer a:hover { color: var(--text); }
       <div class="step reveal"><h3>Open it once</h3><p>The app isn't notarized yet. If macOS blocks it, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</p></div>
       <div class="step reveal"><h3>Hover the notch</h3><p>That's it. Turn on AI alerts in the Agents tab, and grant permissions only if you want the Menu bar tab.</p></div>
     </div>
+    <div class="oneliner reveal">
+      <div class="oneliner-head"><span class="tag">Fastest</span><div><b>Install in one line, no security prompt</b><br><span>Paste this into Terminal. It downloads the latest release, puts it in Applications and opens it.</span></div></div>
+      <div class="cmd"><code id="cmd-install">curl -fsSL https://jaycenotchhub.vercel.app/install.sh | bash</code><button class="copy" data-copy="cmd-install">Copy</button></div>
+      <small>Already downloaded the zip and macOS won't open it? Run this once:</small>
+      <div class="cmd"><code id="cmd-unblock">xattr -dr com.apple.quarantine /Applications/JayceNotchHub.app</code><button class="copy" data-copy="cmd-unblock">Copy</button></div>
+    </div>
   </section>
 
   <section class="section wrap" id="faq">
@@ -777,6 +798,14 @@ footer a:hover { color: var(--text); }
     miniNotch.classList.add('lit');
     setTimeout(runTerm, 6000);
   };
+
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const text = document.getElementById(btn.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(text); } catch { return; }
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
+  }));
 
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;
