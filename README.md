@@ -56,3 +56,7 @@ Sources/JayceNotchHub/
   MenuBar/                hidden menu bar items: window scan, Accessibility, glyph capture
   Components/             shared buttons, equalizer, artwork, battery
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
