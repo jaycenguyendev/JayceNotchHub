@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "docs",
+  "cleanUrls": false,
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/jaycenguyendev/JayceNotchHub/releases/latest/download/JayceNotchHub.zip",
+      "permanent": false
+    }
+  ]
+}

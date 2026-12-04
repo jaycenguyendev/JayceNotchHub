@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JayceNotchHub — Turn your MacBook notch into a live hub</title>
+<meta name="description" content="JayceNotchHub is a free macOS app that turns the MacBook notch into a live hub: now playing from any app, a focus timer, a file shelf, AI agent alerts and the menu bar icons the notch hides.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://jaycenotchhub.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JayceNotchHub">
+<meta property="og:url" content="https://jaycenotchhub.vercel.app/">
+<meta property="og:title" content="JayceNotchHub — Your notch, finally useful">
+<meta property="og:description" content="Now playing, focus timer, file shelf, AI agent alerts and hidden menu bar icons, right in the MacBook notch.">
+<meta property="og:image" content="https://jaycenotchhub.vercel.app/media/app-icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JayceNotchHub — Your notch, finally useful">
+<meta name="twitter:description" content="Now playing, focus timer, file shelf, AI agent alerts and hidden menu bar icons, right in the MacBook notch.">
+<meta name="twitter:image" content="https://jaycenotchhub.vercel.app/media/app-icon.png">
+<meta name="theme-color" content="#0c0a09">
+<link rel="icon" type="image/png" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0a09;
+  --bg-2: #120f0d;
+  --surface: #171310;
+  --surface-2: #1f1a16;
+  --surface-3: #29221d;
+  --line: rgba(255, 236, 222, .08);
+  --line-strong: rgba(255, 236, 222, .15);
+  --text: #f7f0ea;
+  --muted: #b0a59c;
+  --faint: #776d65;
+  --amber: #ffa24a;
+  --coral: #ff7a5c;
+  --rose: #ff5c85;
+  --mint: #34d27b;
+  --indigo: #6b7bff;
+  --brand: linear-gradient(110deg, var(--amber), var(--coral) 45%, var(--rose));
+  --spring: cubic-bezier(.34, 1.4, .5, 1);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+h1, h2, h3 { font-family: Sora, Inter, sans-serif; letter-spacing: -.02em; margin: 0; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+.wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.grad-text { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+/* ---------- Nav ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(16px) saturate(140%);
+  background: rgba(12, 10, 9, .72);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 16px Sora, sans-serif; }
+.brand img { width: 30px; height: 30px; }
+.nav-links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--muted); }
+.nav-links a:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 999px;
+  font: 600 15px Inter, sans-serif; border: 0; cursor: pointer;
+  transition: transform .2s var(--spring), box-shadow .2s, background .2s;
+}
+.btn:hover { transform: translateY(-1px) scale(1.02); }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--brand); color: #1a0d07; box-shadow: 0 10px 30px -10px rgba(255, 110, 90, .7); }
+.btn-ghost { background: rgba(255, 236, 222, .07); color: var(--text); border: 1px solid var(--line-strong); }
+.btn-sm { height: 36px; padding: 0 16px; font-size: 14px; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; padding: 84px 0 40px; text-align: center; }
+.hero::before {
+  content: ""; position: absolute; inset: -200px 0 auto; height: 720px; z-index: -1;
+  background:
+    radial-gradient(600px 300px at 50% 30%, rgba(255, 122, 92, .22), transparent 70%),
+    radial-gradient(500px 260px at 20% 10%, rgba(255, 162, 74, .12), transparent 70%),
+    radial-gradient(500px 260px at 80% 15%, rgba(255, 92, 133, .14), transparent 70%);
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--muted);
+  background: rgba(255, 236, 222, .05); border: 1px solid var(--line-strong);
+}
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+.hero h1 { font-size: clamp(44px, 7vw, 84px); line-height: 1.02; font-weight: 800; margin: 22px auto 18px; max-width: 900px; }
+.hero p.lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
+.hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.hero small.req { display: block; margin-top: 16px; color: var(--faint); font-size: 13px; }
+
+/* ---------- Screen mockup with live notch ---------- */
+.stage { margin: 56px auto 0; width: min(1080px, 100%); }
+.screen {
+  position: relative; aspect-ratio: 16 / 7.2;
+  border-radius: 26px 26px 14px 14px;
+  border: 10px solid #15110f; border-bottom-width: 0;
+  background:
+    radial-gradient(900px 420px at 30% 110%, #4b1d3b 0%, transparent 60%),
+    radial-gradient(800px 420px at 85% 100%, #7a3216 0%, transparent 60%),
+    linear-gradient(180deg, #2a1a24 0%, #1a1016 60%, #120b10 100%);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 40px 120px -30px rgba(255, 110, 90, .35);
+  overflow: hidden;
+}
+.screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.05), transparent 30%);
+}
+.menubar {
+  position: absolute; inset: 0 0 auto; height: 34px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,.88);
+  background: rgba(20, 12, 16, .35); backdrop-filter: blur(20px);
+}
+.mb-left, .mb-right { display: flex; gap: 18px; align-items: center; }
+.mb-left b { font-weight: 700; }
+.mb-right svg { width: 16px; height: 16px; opacity: .85; }
+.desk-window {
+  position: absolute; left: 6%; bottom: -8%; width: 46%; height: 62%;
+  border-radius: 14px; background: rgba(28, 22, 26, .78); border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 30px 60px rgba(0,0,0,.45); backdrop-filter: blur(10px);
+}
+.desk-window::before {
+  content: ""; position: absolute; top: 14px; left: 16px; width: 52px; height: 12px;
+  background: radial-gradient(circle at 6px 6px, #ff5f57 5px, transparent 5.5px),
+              radial-gradient(circle at 26px 6px, #febc2e 5px, transparent 5.5px),
+              radial-gradient(circle at 46px 6px, #28c840 5px, transparent 5.5px);
+}
+.desk-window .term { position: absolute; inset: 44px 20px 20px; text-align: left; font: 500 13px/1.7 "IBM Plex Mono", monospace; color: #d8cfc8; }
+.term .p { color: var(--amber); }
+.term .ok { color: var(--mint); }
+.term .dim { color: #8b8079; }
+.caret { display: inline-block; width: 8px; height: 15px; background: #d8cfc8; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.notch {
+  --w: 196px; --h: 34px; --r: 12px; --f: 7px;
+  position: absolute; top: 0; left: 50%; z-index: 5;
+  width: var(--w); height: var(--h);
+  transform: translateX(-50%);
+  background: #000; border-radius: 0 0 var(--r) var(--r);
+  transition: width .55s var(--spring), height .55s var(--spring), border-radius .5s var(--ease), box-shadow .4s;
+  cursor: pointer;
+}
+.notch::before, .notch::after {
+  content: ""; position: absolute; top: 0; width: var(--f); height: var(--f);
+  transition: width .4s, height .4s, background .4s;
+}
+.notch::before { left: calc(var(--f) * -1); background: radial-gradient(circle at 0 100%, transparent calc(var(--f) - .5px), #000 var(--f)); }
+.notch::after { right: calc(var(--f) * -1); background: radial-gradient(circle at 100% 100%, transparent calc(var(--f) - .5px), #000 var(--f)); }
+.notch.has-activity { --w: 290px; }
+.notch.open { --w: min(600px, 88%); --h: min(250px, 74%); --r: 34px; --f: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.6); cursor: default; }
+.notch.alert:not(.open) { animation: glow 1.8s ease-in-out infinite; }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(52, 210, 123, .35), 0 0 16px rgba(52, 210, 123, .15); }
+  50% { box-shadow: 0 0 14px rgba(52, 210, 123, .95), 0 0 34px rgba(52, 210, 123, .5); }
+}
+.wing { position: absolute; top: 0; height: 34px; display: flex; align-items: center; opacity: 0; transition: opacity .3s; }
+.wing.l { left: 12px; } .wing.r { right: 12px; }
+.notch.has-activity:not(.open) .wing { opacity: 1; transition-delay: .2s; }
+.mini-art { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, #ff9e42, #ff5c85 60%, #6b7bff); }
+.eq { display: flex; gap: 2.5px; align-items: center; height: 14px; }
+.eq i { width: 3px; border-radius: 2px; background: var(--brand); height: 40%; animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; } .eq i:nth-child(4) { animation-delay: -.15s; }
+.eq.paused i { animation-play-state: paused; }
+@keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+.done-badge { font: 700 12px Sora, sans-serif; color: var(--mint); }
+.done-check { width: 16px; height: 16px; color: var(--mint); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.85); opacity: .6; } }
+
+.panel {
+  position: absolute; inset: 0; padding: 0 22px 18px;
+  opacity: 0; filter: blur(8px); transform: scale(.94); transform-origin: top center;
+  transition: opacity .2s, filter .2s, transform .2s; pointer-events: none;
+  display: flex; flex-direction: column; text-align: left;
+}
+.notch.open .panel { opacity: 1; filter: blur(0); transform: scale(1); pointer-events: auto; transition: opacity .4s .12s, filter .4s .12s, transform .5s .08s var(--spring); }
+.panel-head { height: 34px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.tabs { display: flex; gap: 2px; }
+.tab {
+  width: 30px; height: 22px; border-radius: 999px; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: transparent; color: rgba(255,255,255,.42);
+  transition: background .25s, color .25s;
+}
+.tab svg { width: 13px; height: 13px; }
+.tab.on { background: rgba(255,255,255,.14); color: #fff; }
+.head-right { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.55); display: flex; gap: 10px; }
+.pane { display: none; flex: 1; align-items: center; gap: 18px; padding-top: 6px; animation: paneIn .35s var(--ease); }
+.pane.on { display: flex; }
+@keyframes paneIn { from { opacity: 0; transform: translateY(6px); } }
+
+.art {
+  width: 104px; height: 104px; border-radius: 18px; flex-shrink: 0; position: relative;
+  background: radial-gradient(circle at 30% 25%, #ffb36b, transparent 55%), linear-gradient(135deg, #ff7a5c, #b8337a 55%, #3d2a8a);
+  box-shadow: 0 10px 30px -6px rgba(255, 92, 133, .55);
+}
+.art::after { content: "♪"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 38px; color: rgba(255,255,255,.75); }
+.track { flex: 1; min-width: 0; }
+.track h4 { margin: 0; font: 600 15px Inter, sans-serif; }
+.track p { margin: 2px 0 0; font-size: 13px; color: rgba(255,255,255,.55); }
+.bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.14); margin: 18px 0 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 36%; background: var(--brand); border-radius: 4px; }
+.times { display: flex; justify-content: space-between; font: 500 10px Inter; color: rgba(255,255,255,.45); }
+.controls { display: flex; justify-content: center; gap: 26px; margin-top: 8px; }
+.controls button { background: none; border: 0; color: #fff; cursor: pointer; padding: 6px; border-radius: 50%; transition: background .2s, transform .15s; }
+.controls button:hover { background: rgba(255,255,255,.1); }
+.controls button:active { transform: scale(.86); }
+.controls svg { width: 18px; height: 18px; display: block; }
+.controls .big svg { width: 24px; height: 24px; }
+.src-badge { position: absolute; right: -8px; bottom: -8px; width: 28px; height: 28px; border-radius: 8px; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+.src-badge i { width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(#ea4335 0 33%, #fbbc05 0 66%, #34a853 0); position: relative; }
+.src-badge i::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #4285f4; border: 2px solid #fff; }
+
+.ring { width: 112px; height: 112px; position: relative; flex-shrink: 0; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .t { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.ring b { font: 600 23px Sora, sans-serif; }
+.ring small { display: block; font: 700 9px Inter; letter-spacing: .16em; color: rgba(255,255,255,.45); }
+.chips { display: flex; gap: 6px; margin: 10px 0; }
+.chip { padding: 4px 11px; border-radius: 999px; font: 600 12px Inter; background: rgba(255,255,255,.06); color: rgba(255,255,255,.55); border: 0; cursor: pointer; }
+.chip.on { background: rgba(255,255,255,.18); color: #fff; }
+.start { padding: 7px 16px; border-radius: 999px; border: 0; background: var(--brand); color: #1a0d07; font: 600 13px Inter; cursor: pointer; }
+
+.shelf { flex: 1; display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+.shelf-head { display: flex; justify-content: space-between; align-items: center; font: 600 12px Inter; color: rgba(255,255,255,.5); }
+.seg { display: flex; padding: 2px; border-radius: 999px; background: rgba(255,255,255,.05); }
+.seg button { border: 0; background: none; color: rgba(255,255,255,.45); font: 600 11px Inter; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.seg button.on { background: rgba(255,255,255,.14); color: #fff; }
+.files { display: flex; gap: 10px; }
+.file { width: 78px; text-align: center; font-size: 10px; color: rgba(255,255,255,.8); padding: 8px 0; border-radius: 12px; transition: background .2s; }
+.file:hover { background: rgba(255,255,255,.08); }
+.doc { width: 40px; height: 48px; margin: 0 auto 6px; border-radius: 6px 14px 6px 6px; position: relative; }
+.doc::after { content: attr(data-ext); position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); font: 700 8px Inter; color: #fff; }
+
+.agents { flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: 7px; }
+.agent-chips { display: flex; gap: 6px; }
+.agent-chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.07); font: 600 11px Inter; }
+.agent-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); animation: pulse 1.2s infinite; }
+.agent-chip em { font-style: normal; font-weight: 500; color: var(--mint); font-size: 10px; }
+.alert-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.05); }
+.alert-row .ico { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.alert-row b { display: block; font: 600 12px Inter; }
+.alert-row span { font-size: 11px; color: rgba(255,255,255,.5); }
+.alert-row time { margin-left: auto; font-size: 10px; color: rgba(255,255,255,.4); }
+
+.menu-tiles { display: flex; gap: 8px; }
+.menu-tile { width: 82px; padding: 10px 4px; border-radius: 12px; background: rgba(255,255,255,.06); text-align: center; font: 500 10px Inter; color: rgba(255,255,255,.75); }
+.menu-tile svg { width: 20px; height: 20px; margin: 0 auto 6px; display: block; color: #fff; }
+
+.stage-foot { display: flex; justify-content: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+.hint { color: var(--faint); font-size: 13px; margin-top: 12px; }
+
+/* ---------- Sections ---------- */
+.section { padding: 110px 0 0; }
+.eyebrow { font: 600 13px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--coral); }
+.section h2 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.06; font-weight: 700; margin: 12px 0 16px; }
+.section .sub { color: var(--muted); font-size: 18px; max-width: 620px; }
+.center { text-align: center; } .center .sub { margin-inline: auto; }
+
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 48px; }
+.card {
+  position: relative; overflow: hidden; border-radius: 26px; padding: 28px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
+  transition: transform .4s var(--ease), border-color .3s;
+}
+.card:hover { transform: translateY(-4px); border-color: var(--line-strong); }
+.card h3 { font-size: 22px; font-weight: 600; margin: 18px 0 8px; }
+.card p { color: var(--muted); margin: 0; font-size: 15px; }
+.card .ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #1a0d07; background: var(--c, var(--brand)); }
+.card .ico svg { width: 22px; height: 22px; }
+.span-3 { grid-column: span 3; } .span-2 { grid-column: span 2; } .span-4 { grid-column: span 4; }
+.card .visual { margin-top: 22px; border-radius: 18px; background: #000; padding: 16px; border: 1px solid var(--line); }
+.card::after { content: ""; position: absolute; width: 260px; height: 260px; right: -90px; top: -110px; border-radius: 50%; background: var(--c, var(--coral)); opacity: .08; filter: blur(30px); }
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.list { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 14px; }
+.list li { display: flex; gap: 12px; color: var(--muted); }
+.list li b { color: var(--text); font-weight: 600; }
+.list li::before { content: ""; flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: rgba(52, 210, 123, .15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d27b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat; }
+.terminal {
+  border-radius: 22px; background: #0a0807; border: 1px solid var(--line-strong); overflow: hidden;
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.6);
+}
+.terminal-bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.terminal-bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a322d; }
+.terminal pre { margin: 0; padding: 22px; font: 500 13.5px/1.8 "IBM Plex Mono", monospace; color: #d8cfc8; white-space: pre-wrap; min-height: 250px; }
+.mini-notch { margin: 0 auto 18px; width: 240px; height: 36px; border-radius: 0 0 14px 14px; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; position: relative; transition: box-shadow .4s; }
+.mini-notch.lit { animation: glow 1.8s ease-in-out infinite; }
+.mini-notch .done-badge, .mini-notch .done-check { opacity: 0; transition: opacity .3s; }
+.mini-notch.lit .done-badge, .mini-notch.lit .done-check { opacity: 1; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 48px; counter-reset: step; }
+.step { padding: 28px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+.step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand); color: #1a0d07; font: 700 16px Sora; }
+.step h3 { font-size: 19px; margin: 18px 0 8px; }
+.step p { margin: 0; color: var(--muted); font-size: 15px; }
+.step code { font: 500 13px "IBM Plex Mono"; background: var(--surface-3); padding: 2px 6px; border-radius: 6px; color: var(--text); }
+
+.privacy { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+.priv { padding: 24px; border-radius: 22px; border: 1px dashed var(--line-strong); }
+.priv b { display: block; font: 600 17px Sora; margin-bottom: 6px; }
+.priv span { color: var(--muted); font-size: 15px; }
+
+.faq { max-width: 780px; margin: 44px auto 0; display: grid; gap: 10px; }
+details { border-radius: 18px; background: var(--surface); border: 1px solid var(--line); padding: 4px 22px; transition: border-color .3s; }
+details[open] { border-color: var(--line-strong); }
+summary { cursor: pointer; list-style: none; padding: 16px 0; font: 600 16px Inter; display: flex; justify-content: space-between; gap: 16px; }
+summary::after { content: "+"; font: 500 22px Sora; color: var(--coral); transition: transform .3s var(--spring); line-height: 1; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { margin: 0 0 18px; color: var(--muted); }
+
+.final { margin: 120px auto 0; padding: 72px 32px; border-radius: 36px; text-align: center; position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.final::before { content: ""; position: absolute; inset: auto 0 -60% 0; height: 120%; background: radial-gradient(closest-side, rgba(255, 122, 92, .35), transparent); }
+.final > * { position: relative; }
+.final img { width: 96px; height: 96px; margin: 0 auto 22px; filter: drop-shadow(0 20px 40px rgba(255, 92, 133, .4)); }
+.final h2 { font-size: clamp(32px, 4.4vw, 52px); margin-bottom: 14px; }
+.final p { color: var(--muted); margin: 0 auto 28px; max-width: 520px; }
+
+footer { margin-top: 90px; padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--faint); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer nav { display: flex; gap: 20px; }
+footer a:hover { color: var(--text); }
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .bento { grid-template-columns: 1fr; }
+  .span-3, .span-2, .span-4 { grid-column: auto; }
+  .split, .steps, .privacy { grid-template-columns: 1fr; }
+  .screen { aspect-ratio: 4 / 3.4; }
+  .desk-window { width: 80%; left: 10%; }
+  .mb-left span:nth-child(n+3), .mb-right svg:nth-child(n+3) { display: none; }
+  .notch { --w: 120px; }
+  .notch.has-activity { --w: 180px; }
+  .notch.open { --w: 94%; --h: 78%; }
+  .art, .ring { width: 80px; height: 80px; }
+  .menu-tile { width: 64px; }
+  .file { width: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-music" viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12a3 3 0 1 1-2-2.83V7.4l-8 1.67V18.5z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></g></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path fill="currentColor" d="M4 13l2.2-7.1A2 2 0 0 1 8.1 4.5h7.8a2 2 0 0 1 1.9 1.4L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5zm2.3 0H9a3 3 0 0 0 6 0h2.7l-1.8-6.2H8.1L6.3 13z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.8 5.6L19.5 9l-5.7 1.5L12 16l-1.8-5.5L4.5 9l5.7-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13zM6 15l.7 2 2 .7-2 .7L6 20.4l-.7-2-2-.7 2-.7L6 15z"/></symbol>
+  <symbol id="i-menubar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path fill="currentColor" d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="currentColor" d="M12 18.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM5.6 13.4a9 9 0 0 1 12.8 0l-1.7 1.7a6.6 6.6 0 0 0-9.4 0l-1.7-1.7zM2 9.8a14 14 0 0 1 20 0l-1.7 1.7a11.6 11.6 0 0 0-16.6 0L2 9.8z"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M22 10.5v3"/></g><rect x="4" y="9" width="12" height="6" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6.5L10.5 4h3L15 6.5"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="media/app-icon.png" alt="" width="30" height="30">JayceNotchHub</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#agents">AI alerts</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="/download"><svg width="16" height="16"><use href="#i-download"/></svg>Download</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <span class="pill"><i></i>Free · macOS 14+ · Apple Silicon</span>
+    <h1>Your notch,<br><span class="grad-text">finally useful.</span></h1>
+    <p class="lead">JayceNotchHub turns the black cutout at the top of your MacBook into a live hub. See what's playing, run a focus timer, park files, and get a nudge the moment your AI agent is done.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="/download"><svg width="18" height="18"><use href="#i-download"/></svg>Download for Mac</a>
+      <a class="btn btn-ghost" href="#demo">Try it right here ↓</a>
+    </div>
+    <small class="req">Free. No account, no telemetry. Everything runs on your Mac.</small>
+
+    <div class="stage" id="demo">
+      <div class="screen">
+        <div class="menubar">
+          <div class="mb-left"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span></div>
+          <div class="mb-right">
+            <svg><use href="#i-search"/></svg><svg><use href="#i-wifi"/></svg><svg><use href="#i-battery"/></svg><span>Fri 4 Dec 11:24</span>
+          </div>
+        </div>
+
+        <div class="desk-window" aria-hidden="true">
+          <div class="term" id="desk-term">
+            <div><span class="p">~/app</span> claude "add dark mode to settings"</div>
+            <div class="dim">● Reading 14 files…</div>
+            <div class="dim">● Editing SettingsView.swift</div>
+            <div id="desk-term-last"><span class="caret"></span></div>
+          </div>
+        </div>
+
+        <div class="notch has-activity" id="notch" role="button" tabindex="0" aria-label="Interactive JayceNotchHub demo. Hover or tap to open.">
+          <div class="wing l" id="wing-l"><span class="mini-art"></span></div>
+          <div class="wing r" id="wing-r"><span class="eq"><i></i><i></i><i></i><i></i></span></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="tabs" role="tablist">
+                <button class="tab on" data-tab="media" aria-label="Media"><svg><use href="#i-music"/></svg></button>
+                <button class="tab" data-tab="focus" aria-label="Focus"><svg><use href="#i-timer"/></svg></button>
+                <button class="tab" data-tab="shelf" aria-label="Shelf"><svg><use href="#i-tray"/></svg></button>
+                <button class="tab" data-tab="agents" aria-label="Agents"><svg><use href="#i-spark"/></svg></button>
+                <button class="tab" data-tab="menubar" aria-label="Menu bar"><svg><use href="#i-menubar"/></svg></button>
+              </div>
+              <div class="head-right"><span>Fri 4</span><span>100%</span></div>
+            </div>
+
+            <div class="pane on" data-pane="media">
+              <div class="art"><span class="src-badge"><i></i></span></div>
+              <div class="track">
+                <h4>Midnight Static</h4>
+                <p>The Paper Lanterns</p>
+                <div class="bar"><i id="progress"></i></div>
+                <div class="times"><span id="t-now">1:18</span><span id="t-left">-2:16</span></div>
+                <div class="controls">
+                  <button aria-label="Previous"><svg><use href="#i-back"/></svg></button>
+                  <button class="big" id="play" aria-label="Play or pause"><svg><use href="#i-pause"/></svg></button>
+                  <button aria-label="Next"><svg><use href="#i-fwd"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="focus">
+              <div class="ring">
+                <svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffa24a"/><stop offset="1" stop-color="#ff5c85"/></linearGradient></defs>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>
+                  <circle id="ring-arc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+                </svg>
+                <div class="t"><div><b id="focus-time">25:00</b><small id="focus-state">READY</small></div></div>
+              </div>
+              <div>
+                <h4 style="margin:0;font:600 15px Inter">Deep work</h4>
+                <p style="margin:2px 0 0;font-size:12px;color:rgba(255,255,255,.5)">One tap, then forget about it.</p>
+                <div class="chips"><button class="chip" data-min="15">15m</button><button class="chip on" data-min="25">25m</button><button class="chip" data-min="50">50m</button></div>
+                <button class="start" id="focus-start">▶ Start</button>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="shelf">
+              <div class="shelf">
+                <div class="shelf-head"><span>3 items</span><div class="seg"><button class="on">✂ Move</button><button>⧉ Copy</button></div></div>
+                <div class="files">
+                  <div class="file"><div class="doc" data-ext="PDF" style="background:linear-gradient(160deg,#ff6b6b,#c0392b)"></div>Invoice.pdf</div>
+                  <div class="file"><div class="doc" data-ext="PNG" style="background:linear-gradient(160deg,#6b7bff,#3f4bd1)"></div>Hero shot.png</div>
+                  <div class="file"><div class="doc" data-ext="MD" style="background:linear-gradient(160deg,#5c5752,#36322e)"></div>notes.md</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="agents">
+              <div class="agents">
+                <div class="agent-chips"><span class="agent-chip"><i></i>Claude Code ×2 <em>working</em></span><span class="agent-chip" style="background:rgba(255,255,255,.04)">Codex</span></div>
+                <div class="alert-row"><span class="ico" style="background:rgba(52,210,123,.15);color:var(--mint)">✓</span><div><b>Claude finished</b><span>my-app · Ready for your next message</span></div><time>11:24</time></div>
+                <div class="alert-row"><span class="ico" style="background:rgba(255,162,74,.15);color:var(--amber)">!</span><div><b>Claude needs you</b><span>api · Permission to run npm test</span></div><time>11:19</time></div>
+              </div>
+            </div>
+
+            <div class="pane" data-pane="menubar">
+              <div style="flex:1;align-self:stretch;display:flex;flex-direction:column;gap:10px">
+                <div class="shelf-head"><span>3 icons hidden behind the notch</span><span class="seg"><button class="on">Make room</button></span></div>
+                <div class="menu-tiles">
+                  <div class="menu-tile"><svg><use href="#i-star"/></svg>Claude</div>
+                  <div class="menu-tile"><svg><use href="#i-camera"/></svg>Monosnap</div>
+                  <div class="menu-tile"><svg><use href="#i-bolt"/></svg>Raycast</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-foot">
+        <button class="btn btn-ghost btn-sm" id="simulate">✨ Simulate an AI finishing</button>
+      </div>
+      <p class="hint">Hover the notch to open it. Click the tabs inside.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <div class="center reveal">
+      <span class="eyebrow">Five tabs, one notch</span>
+      <h2>Everything you glance at,<br><span class="grad-text">where you already look.</span></h2>
+      <p class="sub">Hover the notch and it springs open. Move away and it tucks back into the hardware, out of your way.</p>
+    </div>
+
+    <div class="bento">
+      <article class="card span-4 reveal" style="--c:var(--rose)">
+        <span class="ico"><svg><use href="#i-music"/></svg></span>
+        <h3>Now playing, from anything</h3>
+        <p>YouTube in Chrome, Apple Music, Spotify, podcasts. If macOS knows it's playing, the notch shows it, with artwork, the source app and controls that work.</p>
+      </article>
+      <article class="card span-2 reveal" style="--c:var(--amber)">
+        <span class="ico"><svg><use href="#i-timer"/></svg></span>
+        <h3>Focus timer</h3>
+        <p>15, 25 or 50 minutes. The countdown lives in the collapsed notch while you work.</p>
+      </article>
+      <article class="card span-2 reveal" style="--c:var(--indigo)">
+        <span class="ico"><svg><use href="#i-tray"/></svg></span>
+        <h3>File shelf</h3>
+        <p>Drop files on the notch, drag them out later. Choose Move for cut-and-paste or Copy to leave originals alone.</p>
+      </article>
+      <article class="card span-4 reveal" style="--c:var(--mint)">
+        <span class="ico"><svg><use href="#i-spark"/></svg></span>
+        <h3>Knows when your AI is done</h3>
+        <p>Claude Code, Codex, Gemini CLI, Aider. Kick off a long task, switch to something else, and the notch glows green the second it finishes, or amber when it needs your approval.</p>
+      </article>
+      <article class="card span-6 reveal" style="--c:var(--coral)">
+        <span class="ico"><svg><use href="#i-menubar"/></svg></span>
+        <h3>Finds the icons the notch eats</h3>
+        <p>Too many menu bar apps and macOS quietly hides some behind the notch. JayceNotchHub lists them with their real icons and opens their app in one click.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="agents">
+    <div class="split">
+      <div class="reveal">
+        <span class="eyebrow">AI agent alerts</span>
+        <h2>Start the task.<br><span class="grad-text">Walk away.</span></h2>
+        <p class="sub">Long agent runs used to mean babysitting a terminal. Now the notch watches for you.</p>
+        <ul class="list">
+          <li><span><b>Exact for Claude Code.</b> A small hook tells the app the moment a turn ends or Claude asks for permission.</span></li>
+          <li><span><b>Smart for the rest.</b> Other CLIs are noticed when they go from busy to quiet.</span></li>
+          <li><span><b>Hard to miss, easy to ignore.</b> A short peek with a sound, then a soft glow until you hover.</span></li>
+          <li><span><b>Yours to switch off.</b> One toggle removes the hook and leaves your other settings untouched.</span></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="mini-notch" id="mini-notch">
+          <svg class="done-check"><use href="#i-check"/></svg>
+          <span class="done-badge">Done</span>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><i></i><i></i><i></i></div>
+          <pre id="agent-term"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Private by design</span>
+      <h2>Lives on your Mac.<br><span class="grad-text">Talks to no one.</span></h2>
+    </div>
+    <div class="privacy">
+      <div class="priv reveal"><b>No account, no cloud</b><span>Nothing to sign up for. No analytics, no network calls except loading album art.</span></div>
+      <div class="priv reveal"><b>Permissions you control</b><span>Accessibility and Screen Recording are only needed for the menu bar tab, and macOS lets you revoke them any time.</span></div>
+      <div class="priv reveal"><b>Light on battery</b><span>Native Swift, no web views. Under 1% CPU while it sits in the notch.</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="install">
+    <div class="center reveal">
+      <span class="eyebrow">Install</span>
+      <h2>Up and running<br><span class="grad-text">in a minute.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Download &amp; move</h3><p>Unzip and drag <code>JayceNotchHub.app</code> into Applications.</p></div>
+      <div class="step reveal"><h3>Open it once</h3><p>The app isn't notarized yet. If macOS blocks it, open <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>.</p></div>
+      <div class="step reveal"><h3>Hover the notch</h3><p>That's it. Turn on AI alerts in the Agents tab, and grant permissions only if you want the Menu bar tab.</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="faq">
+    <div class="center reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Good questions.</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>Does it work on a Mac without a notch?</summary><p>Yes. On an external display or an older MacBook it shows as a small black pill at the top center of the screen, and works the same way.</p></details>
+      <details class="reveal"><summary>Which players does Now Playing support?</summary><p>Anything that reports to macOS Now Playing, the same source Control Center uses: browsers (YouTube, SoundCloud…), Apple Music, Spotify, Podcasts, VLC and more.</p></details>
+      <details class="reveal"><summary>What does the Claude Code hook change?</summary><p>It adds two entries to <code>~/.claude/settings.json</code> that run a tiny script when Claude finishes or needs you. Your other hooks stay as they are, the original file is backed up once, and the toggle in the Agents tab removes the entries again.</p></details>
+      <details class="reveal"><summary>Why can't I open the menu of a hidden menu bar icon in place?</summary><p>macOS 26 takes hidden icons off screen entirely, so their menus have nowhere to appear. JayceNotchHub runs the icon's action or opens its app instead, and the Make room button takes you to Menu Bar settings to free up space.</p></details>
+      <details class="reveal"><summary>Could a macOS update break something?</summary><p>Now Playing reads a private part of macOS, which Apple could change. If that happens the Media tab shows "Nothing playing" instead of crashing, and everything else keeps working.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="final reveal">
+      <img src="media/app-icon.png" alt="JayceNotchHub app icon" width="96" height="96">
+      <h2>Give your notch<br><span class="grad-text">something to do.</span></h2>
+      <p>Free, native and quiet until you need it.</p>
+      <a class="btn btn-primary" href="/download"><svg width="18" height="18"><use href="#i-download"/></svg>Download for Mac</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 JayceNotchHub · Made by jaycenguyendev</span>
+    <nav><a href="#features">Features</a><a href="#install">Install</a><a href="https://github.com/jaycenguyendev">GitHub</a></nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const notch = document.getElementById('notch');
+  const isTouch = matchMedia('(hover: none)').matches;
+  let closeTimer;
+
+  const open = () => {
+    clearTimeout(closeTimer);
+    notch.classList.add('open');
+    notch.classList.remove('alert');
+    syncWings();
+  };
+  const close = (delay = 250) => {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => notch.classList.remove('open'), delay);
+  };
+  notch.addEventListener('click', () => { if (!notch.classList.contains('open')) open(); });
+  document.addEventListener('click', e => { if (!notch.contains(e.target) && e.target.id !== 'simulate') close(0); });
+  if (!isTouch) {
+    notch.addEventListener('mouseenter', open);
+    notch.addEventListener('mouseleave', () => close());
+  }
+  notch.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); notch.classList.contains('open') ? close(0) : open(); } });
+
+  const tabs = notch.querySelectorAll('.tab');
+  const panes = notch.querySelectorAll('.pane');
+  const selectTab = name => {
+    tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+    panes.forEach(p => p.classList.toggle('on', p.dataset.pane === name));
+  };
+  tabs.forEach(t => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+
+  // Media: a fake track with a ticking progress bar.
+  const duration = 214;
+  let position = 78, playing = true;
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const progress = document.getElementById('progress');
+  const playBtn = document.getElementById('play');
+  const eq = notch.querySelector('.eq');
+  const renderMedia = () => {
+    progress.style.width = `${(position / duration) * 100}%`;
+    document.getElementById('t-now').textContent = fmt(position);
+    document.getElementById('t-left').textContent = '-' + fmt(duration - position);
+    playBtn.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
+    eq.classList.toggle('paused', !playing);
+  };
+  playBtn.addEventListener('click', () => { playing = !playing; renderMedia(); });
+  setInterval(() => { if (playing) { position = (position + 1) % duration; renderMedia(); } }, 1000);
+  renderMedia();
+
+  // Focus: counts down in real time once started.
+  let total = 25 * 60, remaining = total, running = false, ticker;
+  const arc = document.getElementById('ring-arc');
+  const circumference = 326.7;
+  const renderFocus = () => {
+    document.getElementById('focus-time').textContent = fmt(remaining);
+    document.getElementById('focus-state').textContent = running ? 'FOCUS' : 'READY';
+    document.getElementById('focus-start').textContent = running ? '❚❚ Pause' : '▶ Start';
+    arc.style.strokeDashoffset = circumference * (remaining / total);
+  };
+  document.getElementById('focus-start').addEventListener('click', () => {
+    running = !running;
+    clearInterval(ticker);
+    if (running) ticker = setInterval(() => { remaining = Math.max(0, remaining - 1); if (!remaining) running = false; renderFocus(); }, 1000);
+    renderFocus();
+  });
+  notch.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    if (running) return;
+    notch.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+    total = remaining = Number(c.dataset.min) * 60;
+    renderFocus();
+  }));
+  renderFocus();
+
+  notch.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  })));
+
+  // Collapsed wings follow the most important activity, like the app does.
+  const wingL = document.getElementById('wing-l');
+  const wingR = document.getElementById('wing-r');
+  const musicWings = [wingL.innerHTML, wingR.innerHTML];
+  function syncWings() {
+    if (notch.classList.contains('alert')) return;
+    wingL.innerHTML = musicWings[0];
+    wingR.innerHTML = musicWings[1];
+  }
+
+  // "Simulate an AI finishing": peek open on Agents, then glow until hovered.
+  const termLast = document.getElementById('desk-term-last');
+  document.getElementById('simulate').addEventListener('click', () => {
+    termLast.innerHTML = '<span class="ok">✓ Done in 2m 14s</span>';
+    selectTab('agents');
+    notch.classList.add('open');
+    clearTimeout(closeTimer);
+    setTimeout(() => {
+      if (notch.matches(':hover')) return;
+      notch.classList.remove('open');
+      notch.classList.add('alert');
+      wingL.innerHTML = '<svg class="done-check"><use href="#i-check"/></svg>';
+      wingR.innerHTML = '<span class="done-badge">Done</span>';
+    }, 2600);
+    setTimeout(() => { termLast.innerHTML = '<span class="caret"></span>'; }, 9000);
+  });
+
+  // Agents section: a typed terminal session that ends with the notch lighting up.
+  const term = document.getElementById('agent-term');
+  const miniNotch = document.getElementById('mini-notch');
+  const script = [
+    ['<span style="color:#ffa24a">~/api</span> claude "migrate the billing tests to vitest"', 40],
+    ['<span style="color:#8b8079">● Reading 38 files</span>', 600],
+    ['<span style="color:#8b8079">● Updating jest.config → vitest.config.ts</span>', 700],
+    ['<span style="color:#8b8079">● Rewriting 12 test files</span>', 900],
+    ['<span style="color:#8b8079">● Running the suite… 214 passed</span>', 1100],
+    ['<span style="color:#34d27b">✓ Done.</span> Billing tests now run on vitest.', 700],
+  ];
+  let started = false;
+  const runTerm = async () => {
+    term.innerHTML = '';
+    miniNotch.classList.remove('lit');
+    for (const [line, wait] of script) {
+      await new Promise(r => setTimeout(r, wait));
+      term.innerHTML += line + '\n';
+    }
+    miniNotch.classList.add('lit');
+    setTimeout(runTerm, 6000);
+  };
+
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    if (e.target.contains(term) && !started) { started = true; runTerm(); }
+    io.unobserve(e.target);
+  }), { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>

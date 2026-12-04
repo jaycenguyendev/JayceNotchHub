@@ -11,6 +11,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/JayceNotchHub" "$APP/Contents/MacOS/JayceNotchHub"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 clang -dynamiclib -fobjc-arc -O2 -arch arm64 -framework Foundation \
     Bridge/NowPlayingBridge.m -o "$APP/Contents/Resources/libNowPlayingBridge.dylib"
