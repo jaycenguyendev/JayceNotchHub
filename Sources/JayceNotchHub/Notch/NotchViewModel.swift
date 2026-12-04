@@ -23,7 +23,6 @@ enum NotchActivity: Equatable {
 @Observable
 final class NotchViewModel {
     static let expandedSize = CGSize(width: 540, height: 200)
-    static let activityWing: CGFloat = 46
 
     var isExpanded = false
     var tab: HubTab = .media
@@ -54,8 +53,19 @@ final class NotchViewModel {
         return .none
     }
 
+    /// Width added on each side of the hardware notch. Kept as narrow as the
+    /// content allows so the wings don't cover menu titles or status icons.
+    var activityWing: CGFloat {
+        switch activity {
+        case .none: 0
+        case .music: 28
+        case .agent: 42
+        case .focus: 46
+        }
+    }
+
     var collapsedSize: CGSize {
-        let wings = activity == .none ? 0 : Self.activityWing * 2
+        let wings = activityWing * 2
         return CGSize(width: notchSize.width + wings, height: notchSize.height)
     }
 

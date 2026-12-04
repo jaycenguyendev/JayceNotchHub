@@ -6,12 +6,10 @@ struct CollapsedActivityView: View {
     var body: some View {
         HStack(spacing: 0) {
             leading
-                .frame(width: NotchViewModel.activityWing, alignment: .leading)
-                .padding(.leading, 12)
+                .frame(width: model.activityWing)
             Spacer(minLength: 0)
             trailing
-                .frame(width: NotchViewModel.activityWing, alignment: .trailing)
-                .padding(.trailing, 12)
+                .frame(width: model.activityWing)
         }
         .frame(height: model.notchSize.height)
         .opacity(model.activity == .none ? 0 : 1)
@@ -28,7 +26,7 @@ struct CollapsedActivityView: View {
                     .transition(.scale.combined(with: .opacity))
             }
         case .music:
-            ArtworkView(image: model.media.artwork, accent: model.media.accent, size: 20, corner: 5)
+            ArtworkView(image: model.media.artwork, accent: model.media.accent, size: 18, corner: 5)
                 .transition(.scale.combined(with: .opacity))
         case .focus:
             FocusRing(progress: model.focus.progress, lineWidth: 2.5)
@@ -50,7 +48,7 @@ struct CollapsedActivityView: View {
             }
         case .music:
             EqualizerBars(isPlaying: model.media.isPlaying, color: model.media.accent)
-                .frame(width: 16, height: 12)
+                .frame(width: 13, height: 10)
                 .transition(.scale.combined(with: .opacity))
         case .focus:
             Text(FocusTimer.format(model.focus.remaining))
