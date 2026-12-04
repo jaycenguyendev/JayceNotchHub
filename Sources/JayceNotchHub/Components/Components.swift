@@ -168,12 +168,12 @@ private struct BlurFade: ViewModifier {
 extension AnyTransition {
     static var expandedContent: AnyTransition {
         .asymmetric(
-            insertion: .modifier(active: BlurFade(blur: 10, opacity: 0, scale: 0.9),
+            insertion: .modifier(active: BlurFade(blur: 6, opacity: 0, scale: 0.97),
                                  identity: BlurFade(blur: 0, opacity: 1, scale: 1))
-                .animation(.spring(response: 0.42, dampingFraction: 0.82).delay(0.04)),
-            removal: .modifier(active: BlurFade(blur: 6, opacity: 0, scale: 0.95),
+                .animation(.easeOut(duration: 0.3).delay(0.08)),
+            removal: .modifier(active: BlurFade(blur: 4, opacity: 0, scale: 0.98),
                                identity: BlurFade(blur: 0, opacity: 1, scale: 1))
-                .animation(.easeOut(duration: 0.12))
+                .animation(.easeOut(duration: 0.1))
         )
     }
 }

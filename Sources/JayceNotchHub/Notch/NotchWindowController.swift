@@ -74,6 +74,18 @@ final class NotchWindowController {
         }
         RunLoop.main.add(timer, forMode: .common)
         tracker = timer
+
+        // Dev aid: `NOTCHHUB_CYCLE=1` opens and closes the panel on a loop so the
+        // hover animation can be recorded without moving the cursor.
+        if ProcessInfo.processInfo.environment["NOTCHHUB_CYCLE"] != nil {
+            let cycle = Timer(timeInterval: 1.6, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.setExpanded(!self.model.isExpanded)
+                }
+            }
+            RunLoop.main.add(cycle, forMode: .common)
+        }
     }
 
     private var screen: NSScreen {
@@ -111,7 +123,7 @@ final class NotchWindowController {
             panel.ignoresMouseEvents = !inside
         }
 
-        guard pinnedTab == nil else { return }
+        guard pinnedTab == nil, ProcessInfo.processInfo.environment["NOTCHHUB_CYCLE"] == nil else { return }
         let now = Date()
         let isPeeking = model.peekUntil.map { $0 > now } ?? false
         if isPeeking, !model.isExpanded {
