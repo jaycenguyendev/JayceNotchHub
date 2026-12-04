@@ -292,7 +292,7 @@ img { display: block; }
 .card p { color: var(--muted); margin: 0; font-size: 15px; }
 .card .ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #1a0d07; background: var(--c, var(--brand)); }
 .card .ico svg { width: 22px; height: 22px; }
-.span-3 { grid-column: span 3; } .span-2 { grid-column: span 2; } .span-4 { grid-column: span 4; }
+.span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
 .card .visual { margin-top: 22px; border-radius: 18px; background: #000; padding: 16px; border: 1px solid var(--line); }
 .card::after { content: ""; position: absolute; width: 260px; height: 260px; right: -90px; top: -110px; border-radius: 50%; background: var(--c, var(--coral)); opacity: .08; filter: blur(30px); }
 
@@ -351,7 +351,7 @@ footer a:hover { color: var(--text); }
 @media (max-width: 900px) {
   .nav-links { display: none; }
   .bento { grid-template-columns: 1fr; }
-  .span-3, .span-2, .span-4 { grid-column: auto; }
+  .span-2, .span-3, .span-4, .span-6 { grid-column: auto; }
   .split, .steps, .privacy { grid-template-columns: 1fr; }
   .screen { aspect-ratio: 4 / 3.4; }
   .desk-window { width: 80%; left: 10%; }
