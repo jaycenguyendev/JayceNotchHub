@@ -17,6 +17,11 @@ clang -dynamiclib -fobjc-arc -O2 -arch arm64 -framework Foundation \
 cp Bridge/nowplaying.pl "$APP/Contents/Resources/nowplaying.pl"
 
 codesign --force --sign - "$APP/Contents/Resources/libNowPlayingBridge.dylib" >/dev/null
-codesign --force --sign - "$APP" >/dev/null
+# Pin the designated requirement to the bundle ID. A plain ad-hoc signature is
+# tied to the binary's hash, so macOS would revoke Accessibility and Screen
+# Recording after every rebuild.
+codesign --force --sign - \
+    --requirements '=designated => identifier "com.jaycenguyendev.JayceNotchHub"' \
+    "$APP" >/dev/null
 
 echo "Built $APP"

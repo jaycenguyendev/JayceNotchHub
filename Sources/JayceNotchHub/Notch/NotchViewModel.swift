@@ -2,7 +2,7 @@ import SwiftUI
 import Observation
 
 enum HubTab: String, CaseIterable {
-    case media, focus, shelf, agents
+    case media, focus, shelf, agents, menuBar
 
     var symbol: String {
         switch self {
@@ -10,6 +10,7 @@ enum HubTab: String, CaseIterable {
         case .focus: "timer"
         case .shelf: "tray.full.fill"
         case .agents: "sparkles"
+        case .menuBar: "menubar.rectangle"
         }
     }
 }
@@ -33,6 +34,7 @@ final class NotchViewModel {
     let shelf = ShelfStore()
     let battery = BatteryMonitor()
     let agents = AgentMonitor()
+    let menuBar = MenuBarItemsService()
 
     /// While set and in the future, the panel stays open to show a new agent alert.
     var peekUntil: Date?

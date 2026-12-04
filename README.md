@@ -1,12 +1,14 @@
 # JayceNotchHub
 
-A small native macOS app that lives in the MacBook notch. Hover the notch and it opens into a panel with four tabs:
+A small native macOS app that lives in the MacBook notch. Hover the notch and it opens into a panel with five tabs:
 
 - **Media**: whatever macOS reports as Now Playing (the same source as Control Center): YouTube or any video in a browser, Apple Music, Spotify, Podcasts... Shows artwork (video thumbnails stay 16:9), the source app's icon, a scrubbable progress bar and playback controls. The accent color follows the artwork.
 - **Focus**: a 15 / 25 / 50 minute focus timer with a progress ring.
 - **Shelf**: drop files onto the notch to park them, then drag them out anywhere. Pick **Move** (cut and paste: the file leaves its old spot) or **Copy** (originals stay put). Right-click a file for Move to Folder…, Copy to Folder…, Show in Finder.
 
 - **Agents**: which AI tools are running (Claude Code, Codex, Gemini CLI, Aider, Claude / ChatGPT / Cursor apps...) and a feed of alerts. When Claude Code finishes a turn or needs your approval, the notch drops open for a few seconds with a sound, then stays collapsed with a pulsing glow and a "Done" / "Ask" badge until you hover it.
+
+- **Menu bar**: icons macOS hid behind the notch because the menu bar ran out of room. Click one to open its menu. Needs Accessibility (names and clicking) and Screen Recording (real icon images).
 
 When music is playing or a focus session is running, the collapsed notch widens slightly to show artwork + equalizer bars, or the remaining time.
 
@@ -51,5 +53,6 @@ Sources/JayceNotchHub/
   Focus/                  focus timer
   Shelf/                  file shelf (move / copy)
   Agents/                 Claude Code hooks, AI process watcher, alerts UI
+  MenuBar/                hidden menu bar items: window scan, Accessibility, glyph capture
   Components/             shared buttons, equalizer, artwork, battery
 ```

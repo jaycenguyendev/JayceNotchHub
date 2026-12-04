@@ -66,6 +66,7 @@ struct ExpandedView: View {
                 case .focus: FocusView(timer: model.focus)
                 case .shelf: ShelfView(store: model.shelf)
                 case .agents: AgentsView(monitor: model.agents)
+                case .menuBar: MenuBarView(service: model.menuBar)
                 }
             }
             .id(model.tab)
@@ -112,7 +113,7 @@ struct TabSwitcher: View {
                     Image(systemName: item.symbol)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(tab == item ? .white : .white.opacity(0.42))
-                        .frame(width: 32, height: 22)
+                        .frame(width: 28, height: 22)
                         .background {
                             if tab == item {
                                 Capsule()
