@@ -1,0 +1,63 @@
+import SwiftUI
+import Observation
+
+enum HubTab: String, CaseIterable {
+    case media, focus, shelf, agents
+
+    var symbol: String {
+        switch self {
+        case .media: "music.note"
+        case .focus: "timer"
+        case .shelf: "tray.full.fill"
+        case .agents: "sparkles"
+        }
+    }
+}
+
+enum NotchActivity: Equatable {
+    case none, music, focus, agent
+}
+
+@MainActor
+@Observable
+final class NotchViewModel {
+    static let expandedSize = CGSize(width: 540, height: 200)
+    static let activityWing: CGFloat = 46
+
+    var isExpanded = false
+    var tab: HubTab = .media
+    var notchSize = CGSize(width: 190, height: 32)
+
+    let media = NowPlayingService()
+    let focus = FocusTimer()
+    let shelf = ShelfStore()
+    let battery = BatteryMonitor()
+    let agents = AgentMonitor()
+
+    /// While set and in the future, the panel stays open to show a new agent alert.
+    var peekUntil: Date?
+
+    init() {
+        agents.onAlert = { [weak self] _ in
+            guard let self else { return }
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { self.tab = .agents }
+            self.peekUntil = Date().addingTimeInterval(4)
+        }
+    }
+
+    var activity: NotchActivity {
+        if agents.hasUnseen { return .agent }
+        if focus.isRunning { return .focus }
+        if media.isPlaying && media.hasTrack { return .music }
+        return .none
+    }
+
+    var collapsedSize: CGSize {
+        let wings = activity == .none ? 0 : Self.activityWing * 2
+        return CGSize(width: notchSize.width + wings, height: notchSize.height)
+    }
+
+    var currentSize: CGSize { isExpanded ? Self.expandedSize : collapsedSize }
+    var topRadius: CGFloat { isExpanded ? 14 : 7 }
+    var bottomRadius: CGFloat { isExpanded ? 30 : 11 }
+}
