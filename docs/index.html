@@ -13,6 +13,10 @@
 <meta property="og:title" content="JayceNotchHub — Your notch, finally useful">
 <meta property="og:description" content="Now playing, focus timer, file shelf, AI agent alerts and hidden menu bar icons, right in the MacBook notch.">
 <meta property="og:image" content="https://jaycenotchhub.vercel.app/media/app-icon.png">
+<meta property="og:video" content="https://jaycenotchhub.vercel.app/media/jaycenotchhub-demo.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1920">
+<meta property="og:video:height" content="1080">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="JayceNotchHub — Your notch, finally useful">
 <meta name="twitter:description" content="Now playing, focus timer, file shelf, AI agent alerts and hidden menu bar icons, right in the MacBook notch.">
@@ -266,6 +270,9 @@ img { display: block; }
 .stage-foot { display: flex; justify-content: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 .hint { color: var(--faint); font-size: 13px; margin-top: 12px; }
 
+.tour { margin-top: 48px; border-radius: 28px; overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 40px 120px -30px rgba(255, 110, 90, .35); background: #000; }
+.tour video { display: block; width: 100%; height: auto; }
+
 /* ---------- Sections ---------- */
 .section { padding: 110px 0 0; }
 .eyebrow { font: 600 13px Inter; letter-spacing: .14em; text-transform: uppercase; color: var(--coral); }
@@ -389,6 +396,7 @@ footer a:hover { color: var(--text); }
   <div class="wrap">
     <a class="brand" href="#top"><img src="media/app-icon.png" alt="" width="30" height="30">JayceNotchHub</a>
     <nav class="nav-links" aria-label="Sections">
+      <a href="#tour">Tour</a>
       <a href="#features">Features</a>
       <a href="#agents">AI alerts</a>
       <a href="#install">Install</a>
@@ -510,6 +518,18 @@ footer a:hover { color: var(--text); }
         <button class="btn btn-ghost btn-sm" id="simulate">✨ Simulate an AI finishing</button>
       </div>
       <p class="hint">Hover the notch to open it. Click the tabs inside.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="tour">
+    <div class="center reveal">
+      <span class="eyebrow">The 30-second tour</span>
+      <h2>See it <span class="grad-text">in motion.</span></h2>
+    </div>
+    <div class="tour reveal">
+      <video controls playsinline preload="none" poster="media/demo-poster.jpg" width="1920" height="1080">
+        <source src="media/jaycenotchhub-demo.mp4" type="video/mp4">
+      </video>
     </div>
   </section>
 

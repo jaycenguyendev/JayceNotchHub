@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JayceNotchHub demo video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0a09; --text: #f7f0ea; --muted: #b0a59c;
+  --amber: #ffa24a; --coral: #ff7a5c; --rose: #ff5c85; --mint: #34d27b; --indigo: #6b7bff;
+  --brand: linear-gradient(110deg, var(--amber), var(--coral) 45%, var(--rose));
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+body { font-family: Inter, system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.grad { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.abs { position: absolute; }
+
+#bg { position: absolute; inset: 0;
+  background:
+    radial-gradient(900px 500px at 50% 0%, rgba(255, 122, 92, .16), transparent 70%),
+    radial-gradient(700px 400px at 10% 100%, rgba(107, 123, 255, .10), transparent 70%),
+    radial-gradient(700px 400px at 90% 100%, rgba(255, 92, 133, .10), transparent 70%),
+    var(--bg); }
+.orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .5; }
+
+/* ---------- Text layers ---------- */
+.headline { position: absolute; left: 0; right: 0; top: 64px; text-align: center; opacity: 0; z-index: 30; }
+.headline h2 { font: 700 68px/1.05 Sora, sans-serif; letter-spacing: -.025em; }
+.headline p { margin-top: 14px; font-size: 26px; color: var(--muted); }
+.hook { position: absolute; z-index: 30; text-shadow: 0 10px 40px rgba(0,0,0,.6); left: 0; right: 0; text-align: center; font: 800 96px/1.04 Sora, sans-serif; letter-spacing: -.035em; opacity: 0; }
+
+/* ---------- Camera + screen ---------- */
+#cam { position: absolute; left: 240px; top: 250px; width: 1440px; height: 780px; transform-origin: 50% 0; }
+#screen {
+  position: absolute; inset: 0; border-radius: 34px 34px 0 0; overflow: hidden;
+  border: 12px solid #15110f; border-bottom: 0;
+  background:
+    radial-gradient(1100px 520px at 25% 115%, #55204a 0%, transparent 60%),
+    radial-gradient(900px 520px at 85% 105%, #86391a 0%, transparent 60%),
+    linear-gradient(180deg, #2b1a25 0%, #1a1016 60%, #120b10 100%);
+  box-shadow: 0 0 0 1px rgba(255,236,222,.12), 0 60px 160px -40px rgba(255, 110, 90, .45);
+}
+.menubar { position: absolute; inset: 0 0 auto; height: 44px; padding: 0 22px; display: flex; align-items: center; font: 500 17px Inter; color: rgba(255,255,255,.9); background: rgba(20,12,16,.4); }
+.menubar .left { display: flex; gap: 24px; }
+.menubar .left b { font-weight: 700; }
+.mb-icon { position: absolute; top: 12px; width: 20px; height: 20px; color: rgba(255,255,255,.88); }
+.mb-clock { position: absolute; right: 22px; top: 11px; font: 500 17px Inter; color: rgba(255,255,255,.9); }
+
+.win { position: absolute; border-radius: 18px; background: rgba(26, 20, 24, .86); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 40px 80px rgba(0,0,0,.5); overflow: hidden; opacity: 0; }
+.win .bar { height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 18px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; }
+.win .bar i:nth-child(1) { background: #ff5f57; } .win .bar i:nth-child(2) { background: #febc2e; } .win .bar i:nth-child(3) { background: #28c840; }
+.win .bar span { margin-left: 14px; font: 500 15px Inter; color: rgba(255,255,255,.5); }
+
+.video-frame { position: absolute; inset: 58px 22px 70px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 30% 40%, #ffb36b, transparent 50%), linear-gradient(135deg, #ff7a5c, #b8337a 55%, #3d2a8a); }
+.video-frame::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-30%, -50%);
+  border-left: 46px solid rgba(255,255,255,.9); border-top: 28px solid transparent; border-bottom: 28px solid transparent; }
+.video-bar { position: absolute; left: 22px; right: 22px; bottom: 44px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); }
+.video-bar i { display: block; height: 100%; border-radius: 3px; background: #ff4b4b; }
+.video-title { position: absolute; left: 22px; bottom: 12px; font: 600 16px Inter; color: rgba(255,255,255,.85); }
+
+.code { padding: 22px 26px; font: 500 17px/1.75 "IBM Plex Mono", monospace; color: #d8cfc8; white-space: pre; }
+.code .k { color: #ff7a9a; } .code .s { color: #ffc178; } .code .c { color: #7c726b; } .code .f { color: #8fa2ff; }
+
+.finder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 28px; }
+.file { text-align: center; font: 500 15px Inter; color: rgba(255,255,255,.85); }
+.doc { width: 70px; height: 86px; margin: 0 auto 10px; border-radius: 10px 24px 10px 10px; position: relative; box-shadow: 0 10px 20px rgba(0,0,0,.3); }
+.doc::after { content: attr(data-ext); position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font: 700 13px Inter; color: #fff; }
+.folder { position: absolute; width: 150px; text-align: center; font: 500 16px Inter; color: rgba(255,255,255,.9); opacity: 0; }
+.folder .shape { width: 120px; height: 90px; margin: 0 auto 10px; border-radius: 12px; background: linear-gradient(180deg, #7aa7ff, #4f7fe0); position: relative; box-shadow: 0 12px 24px rgba(0,0,0,.35); }
+.folder .shape::before { content: ""; position: absolute; left: 0; top: -12px; width: 52px; height: 18px; border-radius: 8px 8px 0 0; background: #6d98f2; }
+.fly { position: absolute; width: 70px; text-align: center; opacity: 0; z-index: 8; }
+
+.term { padding: 24px 28px; font: 500 19px/1.8 "IBM Plex Mono", monospace; color: #d8cfc8; white-space: pre-wrap; }
+.term .p { color: var(--amber); } .term .d { color: #8b8079; } .term .ok { color: var(--mint); }
+.caret { display: inline-block; width: 11px; height: 22px; background: #d8cfc8; vertical-align: -4px; }
+
+/* ---------- Notch ---------- */
+#notch { position: absolute; top: 0; left: 50%; background: #000; z-index: 6; transform: translateX(-50%); }
+#notch::before, #notch::after { content: ""; position: absolute; top: 0; width: var(--f); height: var(--f); }
+#notch::before { left: calc(var(--f) * -1); background: radial-gradient(circle at 0 100%, transparent calc(var(--f) - .5px), #000 var(--f)); }
+#notch::after { right: calc(var(--f) * -1); background: radial-gradient(circle at 100% 100%, transparent calc(var(--f) - .5px), #000 var(--f)); }
+.wing { position: absolute; top: 0; height: 44px; display: flex; align-items: center; opacity: 0; }
+.wing.l { left: 18px; } .wing.r { right: 18px; }
+.mini-art { width: 26px; height: 26px; border-radius: 7px; background: linear-gradient(135deg, #ffb36b, #ff5c85 60%, #6b7bff); }
+.eq { display: flex; gap: 3px; align-items: center; height: 18px; }
+.eq i { width: 4px; border-radius: 2px; background: var(--brand); }
+.wing-time { font: 700 18px Sora; background: var(--brand); -webkit-background-clip: text; color: transparent; }
+.wing-done { font: 700 17px Sora; color: var(--mint); }
+.mini-ring { width: 22px; height: 22px; }
+
+.pane { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding: 0 34px 28px; opacity: 0; }
+.pane-head { height: 44px; display: flex; align-items: center; justify-content: space-between; }
+.tabs { display: flex; gap: 4px; }
+.tab { width: 40px; height: 28px; border-radius: 999px; display: grid; place-items: center; color: rgba(255,255,255,.42); }
+.tab.on { background: rgba(255,255,255,.14); color: #fff; }
+.tab svg { width: 17px; height: 17px; }
+.head-right { font: 600 15px Inter; color: rgba(255,255,255,.55); display: flex; gap: 14px; }
+.pane-body { display: flex; align-items: center; gap: 28px; height: calc(100% - 44px); }
+.art { width: 170px; height: 170px; border-radius: 28px; flex-shrink: 0; position: relative;
+  background: radial-gradient(circle at 30% 25%, #ffb36b, transparent 55%), linear-gradient(135deg, #ff7a5c, #b8337a 55%, #3d2a8a);
+  box-shadow: 0 16px 50px -8px rgba(255, 92, 133, .6); }
+.art::after { content: "♪"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; color: rgba(255,255,255,.75); }
+.badge { position: absolute; right: -12px; bottom: -12px; width: 46px; height: 46px; border-radius: 13px; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.4); color: #e33; }
+.badge svg { width: 26px; height: 26px; }
+.track { flex: 1; }
+.track h4 { font: 600 26px Inter; } .track p { font-size: 20px; color: rgba(255,255,255,.55); margin-top: 4px; }
+.pbar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.14); margin: 28px 0 8px; overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+.times { display: flex; justify-content: space-between; font: 500 15px Inter; color: rgba(255,255,255,.45); }
+.controls { display: flex; justify-content: center; gap: 46px; margin-top: 14px; color: #fff; }
+.controls svg { width: 28px; height: 28px; } .controls .big { width: 38px; height: 38px; }
+
+.ring { width: 190px; height: 190px; position: relative; flex-shrink: 0; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .t { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.ring b { font: 600 40px Sora; }
+.ring small { display: block; font: 700 13px Inter; letter-spacing: .18em; color: rgba(255,255,255,.45); }
+.chips { display: flex; gap: 10px; margin: 18px 0; }
+.chip { padding: 7px 18px; border-radius: 999px; font: 600 18px Inter; background: rgba(255,255,255,.06); color: rgba(255,255,255,.55); }
+.chip.on { background: rgba(255,255,255,.18); color: #fff; }
+.start { display: inline-block; padding: 11px 26px; border-radius: 999px; background: var(--brand); color: #1a0d07; font: 600 19px Inter; }
+
+.shelf-head { display: flex; justify-content: space-between; align-items: center; font: 600 17px Inter; color: rgba(255,255,255,.5); margin-bottom: 18px; }
+.seg { display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.06); }
+.seg span { padding: 6px 16px; border-radius: 999px; font: 600 15px Inter; color: rgba(255,255,255,.45); }
+.seg span.on { background: rgba(255,255,255,.16); color: #fff; }
+.tiles { display: flex; gap: 18px; }
+.tile { width: 120px; text-align: center; font: 500 15px Inter; color: rgba(255,255,255,.8); padding: 12px 0; border-radius: 16px; }
+
+.agent-chips { display: flex; gap: 10px; margin-bottom: 14px; }
+.achip { display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,.07); font: 600 16px Inter; }
+.achip i { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); }
+.achip em { font-style: normal; color: var(--mint); font-weight: 500; font-size: 14px; }
+.arow { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 18px; background: rgba(255,255,255,.06); margin-bottom: 10px; }
+.arow .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 700 20px Inter; }
+.arow b { display: block; font: 600 19px Inter; } .arow span { font-size: 16px; color: rgba(255,255,255,.5); }
+.arow time { margin-left: auto; font-size: 15px; color: rgba(255,255,255,.4); }
+
+.mtiles { display: flex; gap: 14px; }
+.mtile { width: 130px; padding: 18px 6px; border-radius: 18px; background: rgba(255,255,255,.07); text-align: center; font: 500 15px Inter; color: rgba(255,255,255,.8); }
+.mtile svg { width: 30px; height: 30px; display: block; margin: 0 auto 10px; color: #fff; }
+
+.brand-pane { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 30px; opacity: 0; }
+.brand-pane img { width: 150px; height: 150px; }
+.brand-pane h3 { font: 800 64px Sora; letter-spacing: -.03em; }
+.brand-pane p { font-size: 24px; color: var(--muted); margin-top: 6px; }
+
+/* ---------- Callouts ---------- */
+.callout { position: absolute; display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 999px;
+  background: rgba(23, 19, 16, .9); border: 1px solid rgba(255,236,222,.14); font: 600 22px Inter; opacity: 0; z-index: 20;
+  box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.callout .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c, var(--coral)); box-shadow: 0 0 14px var(--c, var(--coral)); }
+
+/* ---------- CTA ---------- */
+#cta { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; }
+#cta img { width: 240px; height: 240px; filter: drop-shadow(0 40px 80px rgba(255, 92, 133, .45)); }
+#cta h1 { font: 800 110px Sora; letter-spacing: -.04em; margin-top: 26px; }
+#cta p { font-size: 32px; color: var(--muted); margin-top: 12px; }
+#cta .url { margin-top: 40px; padding: 18px 36px; border-radius: 999px; background: var(--brand); color: #1a0d07; font: 700 30px Inter; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-music" viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.83V5.5l12-2.5v12a3 3 0 1 1-2-2.83V7.4l-8 1.67V18.5z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></g></symbol>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path fill="currentColor" d="M4 13l2.2-7.1A2 2 0 0 1 8.1 4.5h7.8a2 2 0 0 1 1.9 1.4L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5zm2.3 0H9a3 3 0 0 0 6 0h2.7l-1.8-6.2H8.1L6.3 13z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.8 5.6L19.5 9l-5.7 1.5L12 16l-1.8-5.5L4.5 9l5.7-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13zM6 15l.7 2 2 .7-2 .7L6 20.4l-.7-2-2-.7 2-.7L6 15z"/></symbol>
+  <symbol id="i-menubar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18"/></g></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path fill="currentColor" d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path fill="currentColor" d="M12 18.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM5.6 13.4a9 9 0 0 1 12.8 0l-1.7 1.7a6.6 6.6 0 0 0-9.4 0l-1.7-1.7zM2 9.8a14 14 0 0 1 20 0l-1.7 1.7a11.6 11.6 0 0 0-16.6 0L2 9.8z"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M22 10.5v3"/></g><rect x="4" y="9" width="12" height="6" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="6.5" width="18" height="13" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6.5L10.5 4h3L15 6.5"/></g></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path fill="currentColor" d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8m-3 3l2 2m-4 0l1.5 1.5"/></g></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-yt" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5-3z" fill="#fff"/></symbol>
+</svg>
+
+<div id="stage">
+  <div id="bg"></div>
+  <div class="orb" id="orb1" style="width:520px;height:520px;background:#ff7a5c;left:-160px;top:620px"></div>
+  <div class="orb" id="orb2" style="width:460px;height:460px;background:#6b7bff;right:-140px;top:560px"></div>
+
+  <div class="hook" id="hook1" style="top:560px">That black notch on your Mac?</div>
+  <div class="hook" id="hook2" style="top:680px">It can do <span class="grad">a lot more.</span></div>
+
+  <div class="headline" id="h-media"><h2>Now playing, <span class="grad">from anything.</span></h2><p>YouTube in your browser, Music, Spotify, podcasts.</p></div>
+  <div class="headline" id="h-focus"><h2>A focus timer <span class="grad">that stays in sight.</span></h2><p>Start it once. The countdown lives in the notch.</p></div>
+  <div class="headline" id="h-shelf"><h2>Drop files in. <span class="grad">Drag them out.</span></h2><p>Move like cut and paste, or keep a copy.</p></div>
+  <div class="headline" id="h-agents"><h2>Know the second <span class="grad">your AI is done.</span></h2><p>Claude Code, Codex, Gemini CLI and more.</p></div>
+  <div class="headline" id="h-menubar"><h2>Find the icons <span class="grad">the notch hides.</span></h2><p>Too many menu bar apps? They're all one hover away.</p></div>
+
+  <div id="cam">
+    <div id="screen">
+      <div class="menubar"><div class="left"><b id="app-name">Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span></div></div>
+      <div id="mb-icons"></div>
+      <div class="mb-clock">Fri 4 Dec 11:24</div>
+
+      <div class="win" id="w-browser" style="left:150px;top:150px;width:760px;height:500px">
+        <div class="bar"><i></i><i></i><i></i><span>Lo-fi beats to build to · Browser</span></div>
+        <div class="video-frame"></div>
+        <div class="video-bar"><i id="vbar" style="width:30%"></i></div>
+        <div class="video-title">Lo-fi beats to build to</div>
+      </div>
+
+      <div class="win" id="w-editor" style="left:170px;top:150px;width:820px;height:520px">
+        <div class="bar"><i></i><i></i><i></i><span>SettingsView.swift</span></div>
+        <div class="code"><span class="k">struct</span> <span class="f">SettingsView</span>: View {
+    <span class="k">@State var</span> darkMode = <span class="k">true</span>
+
+    <span class="k">var</span> body: some View {
+        Form {
+            Toggle(<span class="s">"Dark mode"</span>, isOn: $darkMode)
+            <span class="c">// focus mode: on</span>
+        }
+    }
+}</div>
+      </div>
+
+      <div class="win" id="w-finder" style="left:150px;top:180px;width:520px;height:330px">
+        <div class="bar"><i></i><i></i><i></i><span>Downloads</span></div>
+        <div class="finder">
+          <div class="file" id="f-pdf"><div class="doc" data-ext="PDF" style="background:linear-gradient(160deg,#ff6b6b,#c0392b)"></div>Invoice.pdf</div>
+          <div class="file"><div class="doc" data-ext="PNG" style="background:linear-gradient(160deg,#6b7bff,#3f4bd1)"></div>Hero.png</div>
+          <div class="file"><div class="doc" data-ext="MD" style="background:linear-gradient(160deg,#5c5752,#36322e)"></div>notes.md</div>
+        </div>
+      </div>
+      <div class="folder" id="folder" style="left:1080px;top:520px"><div class="shape"></div>Clients</div>
+      <div class="fly" id="fly"><div class="doc" data-ext="PDF" style="background:linear-gradient(160deg,#ff6b6b,#c0392b)"></div></div>
+
+      <div class="win" id="w-term" style="left:160px;top:150px;width:860px;height:500px">
+        <div class="bar"><i></i><i></i><i></i><span>Terminal — ~/api</span></div>
+        <div class="term" id="term"></div>
+      </div>
+
+      <div id="notch">
+        <div class="wing l" id="wl-music"><span class="mini-art"></span></div>
+        <div class="wing r" id="wr-music"><span class="eq" id="eq-mini"><i></i><i></i><i></i><i></i></span></div>
+        <div class="wing l" id="wl-focus"><svg class="mini-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/><circle id="mini-arc" cx="12" cy="12" r="9" fill="none" stroke="#ff8a5c" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.5" transform="rotate(-90 12 12)"/></svg></div>
+        <div class="wing r" id="wr-focus"><span class="wing-time" id="wing-time">24:59</span></div>
+        <div class="wing l" id="wl-done"><svg width="24" height="24" style="color:var(--mint)"><use href="#i-check"/></svg></div>
+        <div class="wing r" id="wr-done"><span class="wing-done">Done</span></div>
+
+        <div class="brand-pane" id="p-brand"><img src="../docs/media/app-icon.png" alt=""><div><h3>JayceNotchHub</h3><p>A live hub in your MacBook notch.</p></div></div>
+
+        <div class="pane" id="p-media">
+          <div class="pane-head"><div class="tabs"><span class="tab on"><svg><use href="#i-music"/></svg></span><span class="tab"><svg><use href="#i-timer"/></svg></span><span class="tab"><svg><use href="#i-tray"/></svg></span><span class="tab"><svg><use href="#i-spark"/></svg></span><span class="tab"><svg><use href="#i-menubar"/></svg></span></div><div class="head-right"><span>Fri 4</span><span>100%</span></div></div>
+          <div class="pane-body">
+            <div class="art"><span class="badge"><svg><use href="#i-yt"/></svg></span></div>
+            <div class="track"><h4>Lo-fi beats to build to</h4><p>Browser · YouTube</p>
+              <div class="pbar"><i id="pbar" style="width:30%"></i></div>
+              <div class="times"><span id="t-now">1:12</span><span>-2:48</span></div>
+              <div class="controls"><svg><use href="#i-back"/></svg><svg class="big"><use href="#i-pause"/></svg><svg><use href="#i-fwd"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-focus">
+          <div class="pane-head"><div class="tabs"><span class="tab"><svg><use href="#i-music"/></svg></span><span class="tab on"><svg><use href="#i-timer"/></svg></span><span class="tab"><svg><use href="#i-tray"/></svg></span><span class="tab"><svg><use href="#i-spark"/></svg></span><span class="tab"><svg><use href="#i-menubar"/></svg></span></div><div class="head-right"><span>Fri 4</span><span>100%</span></div></div>
+          <div class="pane-body">
+            <div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffa24a"/><stop offset="1" stop-color="#ff5c85"/></linearGradient></defs>
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>
+              <circle id="ring-arc" cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7"/></svg>
+              <div class="t"><div><b id="ring-time">25:00</b><small>FOCUS</small></div></div></div>
+            <div><h4 style="font:600 26px Inter">Deep work</h4><p style="font-size:18px;color:rgba(255,255,255,.5);margin-top:4px">Ship the settings screen</p>
+              <div class="chips"><span class="chip">15m</span><span class="chip on">25m</span><span class="chip">50m</span></div>
+              <span class="start">❚❚ Pause</span></div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-shelf">
+          <div class="pane-head"><div class="tabs"><span class="tab"><svg><use href="#i-music"/></svg></span><span class="tab"><svg><use href="#i-timer"/></svg></span><span class="tab on"><svg><use href="#i-tray"/></svg></span><span class="tab"><svg><use href="#i-spark"/></svg></span><span class="tab"><svg><use href="#i-menubar"/></svg></span></div><div class="head-right"><span>Fri 4</span><span>100%</span></div></div>
+          <div style="padding-top:18px">
+            <div class="shelf-head"><span id="shelf-count">1 item</span><div class="seg"><span class="on" id="seg-move">✂ Move</span><span id="seg-copy">⧉ Copy</span></div></div>
+            <div class="tiles">
+              <div class="tile" id="tile-pdf"><div class="doc" data-ext="PDF" style="background:linear-gradient(160deg,#ff6b6b,#c0392b)"></div>Invoice.pdf</div>
+              <div class="tile" id="tile-2" style="opacity:0"><div class="doc" data-ext="ZIP" style="background:linear-gradient(160deg,#ffb35c,#d9822b)"></div>Assets.zip</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-agents">
+          <div class="pane-head"><div class="tabs"><span class="tab"><svg><use href="#i-music"/></svg></span><span class="tab"><svg><use href="#i-timer"/></svg></span><span class="tab"><svg><use href="#i-tray"/></svg></span><span class="tab on"><svg><use href="#i-spark"/></svg></span><span class="tab"><svg><use href="#i-menubar"/></svg></span></div><div class="head-right"><span>Fri 4</span><span>100%</span></div></div>
+          <div style="padding-top:16px">
+            <div class="agent-chips"><span class="achip"><i></i>Claude Code ×2</span><span class="achip" style="background:rgba(255,255,255,.04)">Codex</span></div>
+            <div class="arow"><span class="ico" style="background:rgba(52,210,123,.15);color:var(--mint)">✓</span><div><b>Claude finished</b><span>api · Billing tests now run on vitest</span></div><time>11:24</time></div>
+            <div class="arow" style="opacity:.55"><span class="ico" style="background:rgba(255,162,74,.15);color:var(--amber)">!</span><div><b>Claude needs you</b><span>web · Permission to run npm test</span></div><time>11:02</time></div>
+          </div>
+        </div>
+
+        <div class="pane" id="p-menubar">
+          <div class="pane-head"><div class="tabs"><span class="tab"><svg><use href="#i-music"/></svg></span><span class="tab"><svg><use href="#i-timer"/></svg></span><span class="tab"><svg><use href="#i-tray"/></svg></span><span class="tab"><svg><use href="#i-spark"/></svg></span><span class="tab on"><svg><use href="#i-menubar"/></svg></span></div><div class="head-right"><span>Fri 4</span><span>100%</span></div></div>
+          <div style="padding-top:18px">
+            <div class="shelf-head"><span>3 icons hidden behind the notch</span><div class="seg"><span class="on">Make room</span></div></div>
+            <div class="mtiles">
+              <div class="mtile" id="mt1"><svg><use href="#i-star"/></svg>Claude</div>
+              <div class="mtile" id="mt2"><svg><use href="#i-camera"/></svg>Monosnap</div>
+              <div class="mtile" id="mt3"><svg><use href="#i-bolt"/></svg>Raycast</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" id="c-any" style="--c:var(--rose);left:80px;top:470px"><span class="dot"></span>Any app that plays media</div>
+  <div class="callout" id="c-controls" style="--c:var(--amber);right:90px;top:520px"><span class="dot"></span>Real play, skip &amp; seek</div>
+  <div class="callout" id="c-source" style="--c:var(--indigo);right:120px;top:640px"><span class="dot"></span>Shows the source app</div>
+  <div class="callout" id="c-wing" style="--c:var(--amber);right:150px;top:300px"><span class="dot"></span>Countdown stays in the notch</div>
+  <div class="callout" id="c-move" style="--c:var(--indigo);left:90px;top:640px"><span class="dot"></span>Move = cut &amp; paste</div>
+  <div class="callout" id="c-hook" style="--c:var(--mint);left:90px;top:560px"><span class="dot"></span>Exact, via Claude Code hooks</div>
+  <div class="callout" id="c-glow" style="--c:var(--mint);right:110px;top:300px"><span class="dot"></span>Glows until you look</div>
+
+  <div id="cta">
+    <img src="../docs/media/app-icon.png" alt="">
+    <h1>JayceNotchHub</h1>
+    <p>Free for macOS · Apple Silicon</p>
+    <div class="url">jaycenotchhub.vercel.app</div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const spring = p => p >= 1 ? 1 : 1 - Math.exp(-6.5 * p) * Math.cos(9.5 * p);
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+const DURATION = 34;
+
+// In/out envelope: fades and lifts an element in over `fade` seconds and back out.
+function window_(t, a, b, fade = .45) {
+  if (t < a || t > b) return 0;
+  return Math.min(easeOut(prog(t, a, a + fade)), easeOut(prog(t, b, b - fade)));
+}
+function showText(el, t, a, b) {
+  const v = window_(t, a, b, .5);
+  el.style.opacity = v;
+  el.style.transform = `translateY(${(1 - v) * 26}px)`;
+  el.style.filter = `blur(${(1 - v) * 10}px)`;
+}
+function showCallout(el, t, a, b) {
+  const v = window_(t, a, b, .4);
+  el.style.opacity = v;
+  el.style.transform = `scale(${lerp(.85, 1, spring(prog(t, a, a + .6)))})`;
+}
+
+// ---- Notch timeline: each keyframe springs from the previous shape. ----
+const S = {
+  idle: { w: 250, h: 44, r: 16, f: 9 },
+  wing: { w: 400, h: 44, r: 16, f: 9 },
+  bump: { w: 300, h: 58, r: 22, f: 10 },
+  brand: { w: 760, h: 270, r: 46, f: 18 },
+  open: { w: 840, h: 330, r: 46, f: 18 },
+};
+const KF = [
+  [0, 'idle'], [3.6, 'brand'], [6.3, 'wing'],
+  [7.9, 'open'], [11.3, 'wing'],
+  [12.7, 'open'], [15.3, 'wing'],
+  [16.0, 'idle'], [16.85, 'bump'], [17.25, 'open'], [20.1, 'idle'],
+  [23.6, 'open'], [25.2, 'wing'],
+  [26.2, 'idle'], [27.4, 'open'], [29.2, 'idle'],
+];
+function notchShape(t) {
+  let i = 0;
+  while (i + 1 < KF.length && KF[i + 1][0] <= t) i++;
+  const cur = S[KF[i][1]];
+  const prev = i > 0 ? S[KF[i - 1][1]] : cur;
+  const p = spring(prog(t, KF[i][0], KF[i][0] + .75));
+  return { w: lerp(prev.w, cur.w, p), h: lerp(prev.h, cur.h, p), r: lerp(prev.r, cur.r, p), f: lerp(prev.f, cur.f, p) };
+}
+// A pane is visible while the notch is open for it.
+function paneOpacity(t, openAt, closeAt) {
+  return Math.min(easeOut(prog(t, openAt + .18, openAt + .5)), 1 - prog(t, closeAt - .2, closeAt));
+}
+
+// ---- Menu bar icons: the menu bar fills up and pushes icons behind the notch. ----
+const ICONS = ['i-search', 'i-wifi', 'i-battery', 'i-moon', 'i-cloud', 'i-mic', 'i-key', 'i-globe', 'i-star', 'i-camera', 'i-bolt', 'i-spark', 'i-tray', 'i-timer'];
+const mb = $('mb-icons');
+ICONS.forEach(id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'mb-icon'); s.innerHTML = `<use href="#${id}"/>`; mb.appendChild(s); });
+const mbEls = [...mb.children];
+const CLOCK_LEFT = 1416 - 22 - 170;
+const NOTCH_RIGHT = 720 + 125 + 6;
+
+function renderMenubar(t) {
+  // 6 icons normally; during the menu bar scene new apps arrive until 14.
+  const extra = lerp(0, 8, easeInOut(prog(t, 26.0, 27.0)));
+  const count = 6 + extra;
+  mbEls.forEach((el, i) => {
+    const slot = i;                         // rightmost icons are the oldest
+    const visible = clamp(count - i, 0, 1);
+    const x = CLOCK_LEFT - 20 - slot * 44 * clamp(count / Math.max(count, 1), 0, 1);
+    el.style.left = `${x}px`;
+    const hidden = x < NOTCH_RIGHT;
+    el.style.opacity = visible * (hidden ? 0 : 1);
+    el.style.transform = `translateY(${(1 - visible) * -20}px)`;
+  });
+}
+
+// ---- Terminal typing for the agents scene ----
+const TERM = [
+  [20.7, '<span class="p">~/api</span> claude "migrate the billing tests to vitest"'],
+  [21.4, '<span class="d">● Reading 38 files</span>'],
+  [21.9, '<span class="d">● Rewriting 12 test files</span>'],
+  [22.5, '<span class="d">● Running the suite… 214 passed</span>'],
+  [23.3, '<span class="ok">✓ Done.</span> Billing tests now run on vitest.'],
+];
+
+function renderAt(t) {
+  // Background drift
+  $('orb1').style.transform = `translate(${Math.sin(t * .4) * 60}px, ${Math.cos(t * .3) * 40}px)`;
+  $('orb2').style.transform = `translate(${Math.cos(t * .35) * 60}px, ${Math.sin(t * .45) * 40}px)`;
+
+  // Hook text
+  showText($('hook1'), t, .3, 3.4);
+  showText($('hook2'), t, 1.3, 3.4);
+
+  // Camera: starts close on the notch, pulls back as it opens, eases out for the CTA.
+  const pull = easeInOut(prog(t, 3.5, 5.2));
+  const out = easeInOut(prog(t, 29.4, 30.4));
+  const scale = lerp(2.1, 1, pull) * lerp(1, .55, out);
+  const ty = lerp(-200, 0, pull) + out * 120;
+  const cam = $('cam');
+  cam.style.transform = `translateY(${ty}px) scale(${scale})`;
+  cam.style.opacity = 1 - prog(t, 29.6, 30.3);
+
+  // Headlines
+  showText($('h-media'), t, 7.0, 11.8);
+  showText($('h-focus'), t, 12.1, 15.8);
+  showText($('h-shelf'), t, 16.1, 20.3);
+  showText($('h-agents'), t, 20.6, 25.9);
+  showText($('h-menubar'), t, 26.1, 29.4);
+
+  // Windows inside the screen
+  const win = (el, a, b) => { const v = window_(t, a, b, .5); el.style.opacity = v; el.style.transform = `translateY(${(1 - v) * 30}px) scale(${lerp(.97, 1, v)})`; };
+  win($('w-browser'), 6.4, 11.9);
+  win($('w-editor'), 12.0, 15.9);
+  win($('w-finder'), 16.0, 20.4);
+  win($('w-term'), 20.5, 26.0);
+  $('vbar').style.width = `${30 + (t - 6.4) * 1.2}%`;
+  $('app-name').textContent = t < 12 ? 'Browser' : t < 16 ? 'Xcode' : t < 20.5 ? 'Finder' : t < 26 ? 'Terminal' : 'Finder';
+
+  // Notch shape
+  const n = notchShape(t);
+  const notch = $('notch');
+  notch.style.width = `${n.w}px`;
+  notch.style.height = `${n.h}px`;
+  notch.style.borderRadius = `0 0 ${n.r}px ${n.r}px`;
+  notch.style.setProperty('--f', `${n.f}px`);
+  const glowOn = t > 25.3 && t < 26.3;
+  const g = glowOn ? .5 + .5 * Math.sin((t - 25.3) * 7) : 0;
+  const openShadow = n.h > 120 ? '0 30px 80px rgba(0,0,0,.65)' : 'none';
+  notch.style.boxShadow = glowOn ? `0 0 ${10 + g * 16}px rgba(52,210,123,${.4 + g * .55}), 0 0 ${24 + g * 30}px rgba(52,210,123,${.15 + g * .35})` : openShadow;
+
+  // Wings
+  const wings = (l, r, a, b) => { const v = window_(t, a, b, .25); $(l).style.opacity = v; $(r).style.opacity = v; };
+  wings('wl-music', 'wr-music', 6.55, 7.85);
+  if (t > 11.3 && t < 12.6) wings('wl-music', 'wr-music', 11.5, 12.5);
+  wings('wl-focus', 'wr-focus', 15.5, 16.05);
+  wings('wl-done', 'wr-done', 25.4, 26.25);
+  $('eq-mini').querySelectorAll('i').forEach((bar, i) => { bar.style.height = `${30 + 70 * Math.abs(Math.sin(t * (5 + i * 1.3) + i))}%`; });
+
+  // Brand pane inside the open notch
+  const bp = paneOpacity(t, 3.6, 6.3);
+  $('p-brand').style.opacity = bp;
+  $('p-brand').style.transform = `scale(${lerp(.9, 1, bp)})`;
+
+  // Feature panes
+  const pane = (id, a, b) => { const v = paneOpacity(t, a, b); $(id).style.opacity = v; $(id).style.transform = `scale(${lerp(.94, 1, v)})`; $(id).style.filter = `blur(${(1 - v) * 6}px)`; };
+  pane('p-media', 7.9, 11.3);
+  pane('p-focus', 12.7, 15.3);
+  pane('p-shelf', 17.25, 20.1);
+  pane('p-agents', 23.6, 25.2);
+  pane('p-menubar', 27.4, 29.2);
+
+  // Media progress
+  $('pbar').style.width = `${30 + (t - 7.9) * 1.6}%`;
+  $('t-now').textContent = fmt(72 + Math.max(0, t - 7.9));
+
+  // Focus: a fast-forwarded 25 minute countdown
+  const focusP = easeInOut(prog(t, 13.1, 15.0));
+  const remaining = lerp(1500, 1220, focusP) + Math.max(0, t - 15.0) * -1;
+  $('ring-time').textContent = fmt(remaining);
+  $('ring-arc').style.strokeDashoffset = 326.7 * (remaining / 1500);
+  $('wing-time').textContent = fmt(remaining);
+  $('mini-arc').style.strokeDashoffset = 56.5 * (remaining / 1500);
+
+  // Shelf: a file flies from Finder into the notch, then out to a folder.
+  const fly = $('fly');
+  const inP = prog(t, 16.35, 16.9);
+  const outP = prog(t, 19.0, 19.65);
+  if (inP > 0 && inP < 1) {
+    const e = easeInOut(inP);
+    const x = lerp(195, 685, e), y = lerp(250, -10, e) - Math.sin(e * Math.PI) * 140;
+    fly.style.opacity = 1; fly.style.left = `${x}px`; fly.style.top = `${y}px`; fly.style.transform = `scale(${lerp(1, .55, e)}) rotate(${e * -8}deg)`;
+  } else if (outP > 0 && outP < 1) {
+    const e = easeInOut(outP);
+    const x = lerp(470, 1120, e), y = lerp(150, 520, e) - Math.sin(e * Math.PI) * 120;
+    fly.style.opacity = 1; fly.style.left = `${x}px`; fly.style.top = `${y}px`; fly.style.transform = `scale(${lerp(.8, .7, e)}) rotate(${e * 10}deg)`;
+  } else {
+    fly.style.opacity = 0;
+  }
+  $('f-pdf').style.opacity = t > 16.35 && t < 20.4 ? .25 : 1;
+  const tilePdf = $('tile-pdf');
+  tilePdf.style.opacity = t < 19.0 ? 1 : 1 - prog(t, 19.0, 19.2);
+  $('shelf-count').textContent = t < 19.2 ? '1 item' : 'Moved to Clients';
+  const folder = $('folder');
+  const fv = window_(t, 18.6, 20.4, .4);
+  folder.style.opacity = fv;
+  folder.style.transform = `scale(${t > 19.6 && t < 19.9 ? 1.08 : 1})`;
+
+  // Terminal
+  let html = '';
+  for (const [at, line] of TERM) if (t >= at) html += line + '\n';
+  if (t < 23.3) html += '<span class="caret"></span>';
+  $('term').innerHTML = html;
+
+  // Menu bar
+  renderMenubar(t);
+  const mtiles = ['mt1', 'mt2', 'mt3'];
+  mtiles.forEach((id, i) => { const v = spring(prog(t, 27.7 + i * .12, 28.3 + i * .12)); $(id).style.transform = `translateY(${(1 - v) * 20}px) scale(${lerp(.8, 1, v)})`; });
+
+  // Callouts
+  showCallout($('c-any'), t, 8.4, 11.6);
+  showCallout($('c-controls'), t, 8.9, 11.6);
+  showCallout($('c-source'), t, 9.4, 11.6);
+  showCallout($('c-wing'), t, 15.5, 16.0);
+  showCallout($('c-move'), t, 18.0, 20.2);
+  showCallout($('c-hook'), t, 23.9, 25.8);
+  showCallout($('c-glow'), t, 25.4, 26.0);
+
+  // CTA
+  const cta = $('cta');
+  const cv = easeOut(prog(t, 30.0, 30.8));
+  cta.style.opacity = cv;
+  cta.querySelector('img').style.transform = `scale(${lerp(.4, 1, spring(prog(t, 30.0, 31.0)))})`;
+  cta.querySelector('h1').style.transform = `translateY(${(1 - easeOut(prog(t, 30.3, 31.0))) * 30}px)`;
+  cta.querySelector('h1').style.opacity = easeOut(prog(t, 30.3, 31.0));
+  cta.querySelector('p').style.opacity = easeOut(prog(t, 30.6, 31.2));
+  const url = cta.querySelector('.url');
+  url.style.opacity = easeOut(prog(t, 31.0, 31.6));
+  url.style.transform = `scale(${lerp(.85, 1, spring(prog(t, 31.0, 31.8)))})`;
+}
+
+// Sound cue sheet, read by audio.py.
+window.SFX = [
+  { t: 1.3, type: 'tick' },
+  { t: 3.6, type: 'whoosh' },
+  { t: 6.3, type: 'pop' },
+  { t: 7.9, type: 'whoosh' },
+  { t: 11.3, type: 'soft' },
+  { t: 12.7, type: 'whoosh' },
+  { t: 13.1, type: 'ticks', dur: 1.9 },
+  { t: 15.3, type: 'soft' },
+  { t: 16.85, type: 'drop' },
+  { t: 17.25, type: 'whoosh' },
+  { t: 19.65, type: 'drop' },
+  { t: 20.1, type: 'soft' },
+  { t: 23.3, type: 'chime' },
+  { t: 23.6, type: 'whoosh' },
+  { t: 25.2, type: 'pop' },
+  { t: 26.2, type: 'ticks', dur: .8 },
+  { t: 27.4, type: 'whoosh' },
+  { t: 29.4, type: 'soft' },
+  { t: 30.0, type: 'impact' },
+  { t: 31.0, type: 'chime' },
+];
+
+window.DURATION = DURATION;
+window.renderAt = renderAt;
+window.ready = document.fonts.ready.then(() => { renderAt(0); return true; });
+</script>
+</body>
+</html>
